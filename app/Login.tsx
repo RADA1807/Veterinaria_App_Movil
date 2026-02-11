@@ -1,15 +1,27 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Platform, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View } from "react-native";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
   const router = useRouter();
 
+  const showToast = (message: string) => {
+    if (Platform.OS === "android") {
+      ToastAndroid.show(message, ToastAndroid.SHORT);
+    } else {
+      console.log("Toast:", message); // en iOS/web solo log
+    }
+  };
+
   const handleLogin = async () => {
+    if (!email || !password) {
+      showToast("Campos incompletos ❌ Por favor ingresa correo y contraseña");
+      return;
+    }
+
     try {
       const response = await fetch("http://192.168.0.178:3001/api/login", {
         method: "POST",
@@ -29,17 +41,18 @@ export default function Login() {
           console.warn("⚠️ El backend no devolvió 'nombre'");
         }
 
-        setMessage("Login exitoso ✅");
+        showToast("Login exitoso ✅ Bienvenido " + (data.nombre || ""));
+
         console.log("Token recibido:", data.token);
 
         // ✅ Navegar al dashboard
         router.replace("/(tabs)");
       } else {
-        setMessage(data.error || "Credenciales inválidas ❌");
+        showToast("Credenciales inválidas ❌ " + (data.error || "Verifica tu correo y contraseña"));
       }
     } catch (error) {
       console.error("❌ Error en login:", error);
-      setMessage("Error de conexión con el servidor");
+      showToast("Error de conexión ❌ No se pudo conectar con el servidor");
     }
   };
 
@@ -68,7 +81,10 @@ export default function Login() {
         <Text style={styles.buttonText}>Ingresar</Text>
       </TouchableOpacity>
 
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      {/* ✅ Enlace para ir al registro */}
+      <TouchableOpacity onPress={() => router.push("/Register")}>
+        <Text style={styles.link}>¿No tienes cuenta? Regístrate aquí</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -116,9 +132,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
   },
-  message: {
+  link: {
+    color: "#007bff",
     marginTop: 15,
-    color: "red",
     fontSize: 16,
   },
 });

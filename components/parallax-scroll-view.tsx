@@ -27,6 +27,7 @@ export default function ParallaxScrollView({
   const colorScheme = useColorScheme() ?? 'light';
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollOffset(scrollRef);
+
   const headerAnimatedStyle = useAnimatedStyle(() => {
     return {
       transform: [
@@ -57,7 +58,9 @@ export default function ParallaxScrollView({
         ]}>
         {headerImage}
       </Animated.View>
-      <ThemedView style={styles.content}>{children}</ThemedView>
+      <ThemedView style={styles.content}>
+        {children}
+      </ThemedView>
     </Animated.ScrollView>
   );
 }
@@ -77,3 +80,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 });
+
